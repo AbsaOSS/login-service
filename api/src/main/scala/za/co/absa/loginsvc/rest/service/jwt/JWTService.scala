@@ -155,6 +155,9 @@ class JWTService @Autowired()(jwtConfigProvider: JwtConfigProvider, authSearchSe
     if(refreshClaims.isEmpty)
       throw new JwtException("Tokens are incompatible with current keys. Please request new Tokens!")
 
+    if (refreshClaims.get.getBody.getSubject != userFromOldAccessToken.name)
+      throw new JwtException("Access and refresh tokens do not belong to the same user.")
+
     // almost the same process as with normal generation and groups removal from LDAP
     val refreshedAccessToken = generateAccessToken(userFromOldAccessToken, None, isRefresh = true)
 

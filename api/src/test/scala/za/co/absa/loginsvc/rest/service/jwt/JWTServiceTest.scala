@@ -202,6 +202,15 @@ class JWTServiceTest extends AnyFlatSpec with BeforeAndAfterEach with Matchers {
     }
   }
 
+  it should "refuse to refresh an access JWT token using a refresh token of a different user" in {
+    val accessJwt = jwtService.generateAccessToken(userWithGroups, None)
+    val otherUsersRefreshJwt = jwtService.generateRefreshToken(userWithGroups.copy(name = "otherUser"))
+
+    an[JwtException] should be thrownBy {
+      jwtService.refreshTokens(accessJwt, otherUsersRefreshJwt)
+    }
+  }
+
   def customTimedJwtService(accessExpTime: FiniteDuration, refreshExpTime: FiniteDuration): JWTService = {
     val configP = new JwtConfigProvider {
       override def getJwtKeyConfig: KeyConfig = InMemoryKeyConfig(
