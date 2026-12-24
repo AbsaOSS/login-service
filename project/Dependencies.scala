@@ -88,7 +88,8 @@ object Dependencies {
     jacksonDatabind,
     javaCompat,
 
-    springBootWeb,
+    // Tomcat is provided by the container; don't bundle tomcat-embed-* jars into the WAR
+    springBootWeb.exclude("org.springframework.boot", "spring-boot-starter-tomcat"),
     springBootTomcat,
     springBootSecurity,
 
