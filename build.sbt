@@ -35,6 +35,8 @@ lazy val parent = (project in file("."))
     publish / skip := true,
   )
 
+lazy val runWithProvidedClasspath = Def.task(((Runtime / fullClasspath).value ++ (Compile / fullClasspath).value).distinct)
+
 lazy val api = project // no need to define file, because path is same as val name
   .settings(
     name := "login-service-api",
@@ -43,9 +45,10 @@ lazy val api = project // no need to define file, because path is same as val na
     inheritJarManifest := true,
     javacOptions ++= commonJavacOptions,
     publish / skip := true,
-    // Provided deps (embedded Tomcat) are excluded from the runtime classpath; keep them for local run/runMain
-    Compile / run := Defaults.runTask(Compile / fullClasspath, Compile / run / mainClass, Compile / run / runner).evaluated,
-    Compile / runMain := Defaults.runMainTask(Compile / fullClasspath, Compile / run / runner).evaluated,
+    // Provided deps (embedded Tomcat) are excluded from the runtime classpath; keep them for local run/runMain.
+    // Compile classpath alone lacks Runtime-scoped jars (e.g. jjwt-impl), so use both.
+    Compile / run := Defaults.runTask(runWithProvidedClasspath, Compile / run / mainClass, Compile / run / runner).evaluated,
+    Compile / runMain := Defaults.runMainTask(runWithProvidedClasspath, Compile / run / runner).evaluated,
     run / fork := true, // required: avoids URLStreamHandlerFactory conflict with xsbt-web-plugin
     run / baseDirectory := (ThisBuild / baseDirectory).value, // forked process runs from repo root
     run / javaOptions += "-Djavax.net.ssl.trustStoreType=KeychainStore" // use macOS Keychain CA certs (corporate proxy)
